@@ -1,0 +1,139 @@
+PROJECT: HC-2025-26 Coding Exercises (TypeScript)
+
+Purpose
+-------
+This project demonstrates several design patterns (Observer, Strategy, Singleton, Factory, Adapter, Proxy) and implements a small console-based mini-project (Astronaut Daily Schedule Organizer).
+
+How to run (Windows PowerShell)
+-------------------------------
+Prerequisites:
+- Node.js 18+ (node --version)
+- npm (comes with Node.js)
+
+1) Install dependencies
+   In PowerShell, from the project root (where package.json lives):
+
+   npm install
+
+2) Build (TypeScript -> JavaScript)
+
+   npm run build
+
+   This runs `tsc` and emits compiled files into `./dist` (configured by tsconfig.json).
+
+3) Run the compiled app
+
+   npm start
+
+   This runs `node dist/index.js` (the compiled entry point). The app will run both Exercise 1 and Exercise 2 by default (see src/index.ts).
+
+4) Development / quick runs (no build step)
+
+   npm run dev
+
+   This uses the locally installed `ts-node` to run `src/index.ts` directly. Good for development iterations.
+
+5) Run individual exercises directly (dev mode)
+
+   npm run exercise1   # runs design-pattern demos: ts-node src/exercise1/index.ts
+   npm run exercise2   # runs the schedule organizer: ts-node src/exercise2/index.ts
+
+Notes about environment
+- The project depends only on TypeScript and ts-node (devDependencies). No external runtime DB or services.
+- tsconfig.json targets ES2020 and outputs to ./dist
+- Logging is in-memory via `logger.getLogs()` and printed to console.
+
+Project structure (high-level)
+------------------------------
+- package.json        : scripts and devDependencies
+- tsconfig.json       : TypeScript compiler options
+- src/                : TypeScript source
+  - index.ts          : Application entry (Application.getInstance().run())
+  - exercise1/        : Design patterns demos
+    - behavioral/     : ObserverPattern.ts, StrategyPattern.ts
+    - creational/     : SingletonPattern.ts, FactoryPattern.ts
+    - structural/     : AdapterPattern.ts, ProxyPattern.ts
+    - index.ts        : runExercise1() — orchestrates demonstrations
+  - exercise2/        : Astronaut Schedule Organizer (mini-project)
+    - ConsoleInterface.ts : CLI interface / scenario runner
+    - factories/           : TaskFactory.ts — creates Task instances & templates
+    - models/              : Task.ts — Task model, Priority, TaskStatus
+    - observers/           : ScheduleObservers.ts — Observer implementations (ConflictDetector, NotificationCenter, ScheduleAnalyzer)
+    - services/            : ScheduleManager.ts — singleton scheduler and observer manager
+    - index.ts             : AstronautScheduleOrganizer — orchestrates exercise 2
+  - utils/
+    - Logger.ts         : simple singleton logger used across the codebase
+
+Main flow (what runs & in what order)
+-------------------------------------
+1) Entry: `src/index.ts`
+   - Defines an `Application` singleton
+   - `main()` calls `Application.getInstance().run()`
+   - `run()` prints header, then calls `runAllExercises()`
+
+2) `runAllExercises()`
+   - Calls `runExercise1()` (exercise1/index.ts)
+     - `DesignPatternShowcase` singleton runs all 6 pattern demos (calls pattern-specific functions in each file)
+   - Calls `runExercise2()` (exercise2/index.ts)
+     - `AstronautScheduleOrganizer` constructs `ScheduleManager.getInstance()` and `ConsoleInterface`
+     - `ConsoleInterface.start()` runs scenarios / interactive menu (if any) and demo scenarios: conflict, priority, full-day
+     - `ScheduleManager` uses Factory + Observer patterns to create tasks, detect conflicts, and notify observers
+
+Key classes & responsibilities
+------------------------------
+- Application (src/index.ts)
+  - Bootstraps the whole app and runs the two exercises
+
+- DesignPatternShowcase (exercise1/index.ts)
+  - Orchestrates and prints the six design pattern demonstrations
+
+- AstronautScheduleOrganizer (exercise2/index.ts)
+  - High-level coordinator for the schedule organizer mini app
+  - Uses ConsoleInterface and ScheduleManager
+
+- ScheduleManager (exercise2/services/ScheduleManager.ts)
+  - Singleton that holds tasks (Map<number,Task>)
+  - Manages observers (ScheduleObserver implementations)
+  - Methods: addTask, addTaskFromTemplate, removeTask, updateTask, viewAllTasks, checkForConflicts, clearAllTasks, getTaskCount, getTotalScheduledTime
+
+- TaskFactory (exercise2/factories/TaskFactory.ts)
+  - Creates Task instances and provides templates
+
+- ConsoleInterface (exercise2/ConsoleInterface.ts)
+  - Provides CLI scenarios and interactive flows (start, stop, runScenario)
+
+- Logger (src/utils/Logger.ts)
+  - Singleton logger collecting messages in memory and printing to console
+  - Methods: info, warn, error, debug, getLogs, clearLogs
+
+Important implementation details & tips
+-------------------------------------
+- TypeScript strict mode is ON. Fixes for compile errors should be straightforward (types are present).
+- `npm run dev` uses `ts-node` (local dev dependency). If you prefer running TypeScript directly without building, use this.
+- To produce a distributable artifact, `npm run build` then `npm start` is the correct flow.
+- If you see `require.main === module` blocks in exercise files, it means the module is executable directly (node or ts-node).
+
+Common troubleshooting
+----------------------
+- "ts-node: not found" — ensure npm install completed and `node_modules/.bin` is available (npm run dev will use local bin automatically).
+- "Cannot find module './exercise1'" — verify working directory is the project root and `src` files are present.
+- Type errors on `npm run build` — run `npm run dev` to see runtime behavior while fixing compile-time types.
+
+Suggested next steps (optional)
+-------------------------------
+- Add unit tests: simple Jest or ts-mocha tests for `ScheduleManager` (happy path + conflict detection)
+- Add CLI arguments parsing for the console interface
+- Add persistence (e.g., JSON file or SQLite) to keep tasks between runs
+- Add more logs or a log-to-file option in `Logger.ts`
+
+Contact / author
+-----------------
+Author: Jenis (see package.json author field)
+
+---
+Generated: project overview and run instructions. If you'd like, I can:
+- add a quick run script (PowerShell .ps1) to run install+build+start in one step
+- add a README section with trimmed instructions
+- create a minimal unit test for ScheduleManager and run it
+
+Tell me which of the optional follow-ups you'd like next.

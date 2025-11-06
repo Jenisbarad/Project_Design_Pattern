@@ -1,0 +1,28 @@
+{
+    "name": "hc-2025-26-coding-exercises",
+    "version": "1.0.0",
+    "description": "Design Patterns and Mini Project Implementation in TypeScript",
+    "main": "dist/index.js",
+    "scripts": {
+        "clean": "rimraf dist",
+        "build": "tsc",
+        "start": "node dist/index.js",
+        "dev": "ts-node src/index.ts",
+        "exercise1": "ts-node src/exercise1/index.ts",
+        "exercise2": "ts-node src/exercise2/index.ts",
+        "test": "echo \"Tests will be implemented\" && exit 0"
+    },
+    "keywords": [
+        "design-patterns",
+        "typescript",
+        "console-application"
+    ],
+    "author": "Jenis",
+    "license": "MIT",
+    "devDependencies": {
+        "@types/node": "^20.19.24",
+        "rimraf": "^6.1.0",
+        "ts-node": "^10.9.0",
+        "typescript": "^5.0.0"
+    }
+}
